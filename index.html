@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgiving Delete - Dark Mode UI</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        /* Modern Dark Palette Overrides */
+        :root[data-bs-theme="dark"] {
+            --bs-body-bg: #121212;
+            --bs-body-color: #e0e0e0;
+            --bs-card-bg: #1e1e1e;
+            --bs-tertiary-bg: #1e1e1e;
+            --bs-border-color: #333333;
+            --bs-modal-bg: #1e1e1e; /* Ensure modals match card depth */
+        }
+
+        body {
+            padding-top: 3rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* Card Enhancements */
+        .post-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 12px; 
+            animation: slideIn 0.3s ease-out; /* Animation for newly created posts */
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .post-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Trash State Styling */
+        .post-card.in-trash {
+            opacity: 0.6;
+            border: 1px dashed #6c757d;
+            background-color: #181818;
+            animation: none; /* Disable slide animation in trash */
+        }
+        
+        .post-card.in-trash:hover {
+            opacity: 0.8;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Custom Input Styling */
+        .form-control-danger:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+        }
+        .form-control:focus {
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+
+        /* Nav Tabs Customization */
+        .nav-tabs {
+            border-bottom-color: var(--bs-border-color);
+        }
+        .nav-tabs .nav-link {
+            color: #a0a0a0;
+        }
+        .nav-tabs .nav-link.active {
+            background-color: transparent;
+            border-bottom: 3px solid #0d6efd;
+            color: #ffffff;
+        }
+        .nav-tabs .nav-link:hover:not(.active) {
+            border-color: transparent;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            
+            <!-- Header updated with flexbox to include the Create Post button -->
+            <header class="mb-5 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div>
+                    <h2 class="fw-bold text-white mb-1">Content Manager</h2>
+                    <p class="text-secondary mb-0">Manage your published posts and recently deleted items.</p>
+                </div>
+                <!-- Trigger for Create Post Modal -->
+                <button class="btn btn-primary px-4 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                    <i class="bi bi-plus-lg me-1"></i> Create Post
+                </button>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs mb-4 border-0 border-bottom" id="dashboardTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold border-0 rounded-0 pb-3" id="active-tab" data-bs-toggle="tab" data-bs-target="#active-view" type="button" role="tab">
+                        <i class="bi bi-grid-fill me-2"></i>Active Posts
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-danger fw-semibold border-0 rounded-0 pb-3" id="trash-tab" data-bs-toggle="tab" data-bs-target="#trash-view" type="button" role="tab">
+                        <i class="bi bi-trash3-fill me-2"></i>Recently Deleted
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content Area -->
+            <div class="tab-content" id="dashboardTabContent">
+                
+                <!-- 1. ACTIVE VIEW -->
+                <div class="tab-pane fade show active" id="active-view" role="tabpanel">
+                    
+                    <!-- Example Post Card 1 -->
+                    <div class="card post-card mb-4" id="post-1">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title text-white fw-bold mb-0">Q4 Marketing Strategy Overview</h5>
+                                <span class="badge bg-secondary bg-opacity-25 text-light">Published</span>
+                            </div>
+                            <p class="card-text text-secondary small mb-3">Posted 2 hours ago by @AdminUser</p>
+                            <p class="card-text text-light opacity-75">This document outlines the core objectives, target demographics, and budget allocation for the upcoming Q4 marketing push. It is highly confidential and essential for the team.</p>
+                            
+                            <div class="d-flex justify-content-between mt-4 pt-3 border-top border-secondary border-opacity-25 active-actions">
+                                <button class="btn btn-outline-secondary px-4 rounded-pill">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </button>
+                                <button class="btn btn-danger px-4 rounded-pill shadow-sm" onclick="prepareDelete('post-1')">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example Post Card 2 -->
+                    <div class="card post-card mb-4" id="post-2">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title text-white fw-bold mb-0">Weekly Team Sync Notes</h5>
+                                <span class="badge bg-secondary bg-opacity-25 text-light">Published</span>
+                            </div>
+                            <p class="card-text text-secondary small mb-3">Posted 1 day ago by @AdminUser</p>
+                            <p class="card-text text-light opacity-75">Meeting minutes from the design and engineering sync. Includes action items for the upcoming sprint.</p>
+                            
+                            <div class="d-flex justify-content-between mt-4 pt-3 border-top border-secondary border-opacity-25 active-actions">
+                                <button class="btn btn-outline-secondary px-4 rounded-pill">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </button>
+                                <button class="btn btn-danger px-4 rounded-pill shadow-sm" onclick="prepareDelete('post-2')">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 2. TRASH CAN BUFFER VIEW -->
+                <div class="tab-pane fade" id="trash-view" role="tabpanel">
+                    <div class="alert alert-dark border border-danger border-opacity-50 d-flex align-items-center rounded-3 mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-4 me-3"></i>
+                        <div>
+                            <strong class="text-white d-block">Items in the trash will be permanently deleted in 30 days.</strong>
+                            <span class="text-secondary small">You can restore items back to your active dashboard before time runs out.</span>
+                        </div>
+                    </div>
+
+                    <div id="trash-container">
+                        <div class="text-center py-5" id="empty-trash-msg">
+                            <i class="bi bi-inbox text-secondary" style="font-size: 3rem;"></i>
+                            <p class="text-secondary mt-3 fw-medium">Your trash is currently empty.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODALS -->
+<!-- ========================================== -->
+
+<!-- NEW: CREATE POST MODAL -->
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-labelledby="createPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-primary border-opacity-50 shadow-lg">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title text-primary fw-bold" id="createPostModalLabel">
+                    <i class="bi bi-pencil-square me-2"></i>Create New Post
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="createPostForm">
+                    <div class="mb-3">
+                        <label for="postTitleInput" class="form-label text-light fw-medium">Post Title</label>
+                        <input type="text" class="form-control bg-black text-white border-secondary" id="postTitleInput" placeholder="Enter an engaging title..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postContentInput" class="form-label text-light fw-medium">Content</label>
+                        <textarea class="form-control bg-black text-white border-secondary" id="postContentInput" rows="4" placeholder="What's on your mind?" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25 rounded-bottom">
+                <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4 rounded-pill" id="publishPostBtn">Publish</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FORCED CONSTRAINT DELETE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger border-opacity-50 shadow-lg">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title text-danger fw-bold" id="deleteModalLabel">
+                    <i class="bi bi-shield-exclamation me-2"></i>Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-white fs-5 mb-1">Are you absolutely sure?</p>
+                <p class="text-secondary mb-4">This action will move the post to the <strong>Recently Deleted</strong> folder. It will be permanently erased after 30 days.</p>
+                
+                <div class="bg-dark p-3 rounded-3 border border-secondary border-opacity-25">
+                    <label for="deleteConfirmationInput" class="form-label text-light mb-2">
+                        To verify, type <strong class="text-danger user-select-all">DELETE</strong> below:
+                    </label>
+                    <input type="text" class="form-control form-control-danger bg-black text-white border-secondary" id="deleteConfirmationInput" placeholder="DELETE" autocomplete="off">
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25 bg-dark rounded-bottom">
+                <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger px-4 rounded-pill" id="confirmDeleteBtn" disabled>
+                    Move to Trash
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom Application Logic -->
+<script>
+    // --- Global State & DOM References ---
+    let currentItemToDelete = null; 
+    let postCounter = 3; // Start at 3, as post-1 and post-2 exist
+    
+    // Deletion Modal
+    const deleteModalElement = document.getElementById('deleteModal');
+    const deleteModal = new bootstrap.Modal(deleteModalElement);
+    const confirmInput = document.getElementById('deleteConfirmationInput');
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    
+    // Creation Modal
+    const createModalElement = document.getElementById('createPostModal');
+    const createModal = new bootstrap.Modal(createModalElement);
+    const createForm = document.getElementById('createPostForm');
+    const titleInput = document.getElementById('postTitleInput');
+    const contentInput = document.getElementById('postContentInput');
+    const publishBtn = document.getElementById('publishPostBtn');
+
+    // UI Containers
+    const activeView = document.getElementById('active-view');
+    const trashContainer = document.getElementById('trash-container');
+    const emptyTrashMsg = document.getElementById('empty-trash-msg');
+
+
+    // ==========================================
+    // FEATURE: CREATE POST
+    // ==========================================
+
+    publishBtn.addEventListener('click', () => {
+        // Native browser validation check (ensures required fields aren't empty)
+        if (!createForm.checkValidity()) {
+            createForm.reportValidity();
+            return;
+        }
+
+        // 1. Gather Data
+        const title = titleInput.value;
+        const content = contentInput.value;
+        const newPostId = `post-${postCounter}`;
+        postCounter++;
+
+        // 2. Build the HTML String dynamically
+        // Note how we inject ${newPostId} into the delete button's onclick attribute!
+        const newPostHTML = `
+            <div class="card post-card mb-4" id="${newPostId}">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title text-white fw-bold mb-0">${title}</h5>
+                        <span class="badge bg-primary bg-opacity-25 text-light">Just Now</span>
+                    </div>
+                    <p class="card-text text-secondary small mb-3">Posted by @AdminUser</p>
+                    <p class="card-text text-light opacity-75">${content}</p>
+                    
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top border-secondary border-opacity-25 active-actions">
+                        <button class="btn btn-outline-secondary px-4 rounded-pill">
+                            <i class="bi bi-pencil me-1"></i> Edit
+                        </button>
+                        <button class="btn btn-danger px-4 rounded-pill shadow-sm" onclick="prepareDelete('${newPostId}')">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 3. Insert into the DOM at the very top of the list
+        activeView.insertAdjacentHTML('afterbegin', newPostHTML);
+
+        // 4. Cleanup UI
+        createForm.reset();
+        createModal.hide();
+    });
+
+
+    // ==========================================
+    // FEATURE: FORGIVING DELETE & RESTORE
+    // ==========================================
+
+    // Step 1: Prepare Deletion
+    function prepareDelete(itemId) {
+        currentItemToDelete = itemId;
+        confirmInput.value = '';
+        confirmBtn.disabled = true; 
+        deleteModal.show();
+        
+        deleteModalElement.addEventListener('shown.bs.modal', () => {
+            confirmInput.focus();
+        }, { once: true });
+    }
+
+    // Step 2: High-Friction Validation
+    confirmInput.addEventListener('input', (event) => {
+        if (event.target.value === 'DELETE') {
+            confirmBtn.disabled = false;
+        } else {
+            confirmBtn.disabled = true;
+        }
+    });
+
+    // Step 3: Execute Soft Delete
+    confirmBtn.addEventListener('click', () => {
+        if (!currentItemToDelete) return;
+
+        const postElement = document.getElementById(currentItemToDelete);
+        
+        if (postElement) {
+            trashContainer.appendChild(postElement);
+            emptyTrashMsg.style.display = 'none';
+            postElement.classList.add('in-trash');
+
+            const actionContainer = postElement.querySelector('.active-actions');
+            actionContainer.innerHTML = `
+                <div class="d-flex align-items-center w-100 justify-content-between">
+                    <span class="text-danger small fw-medium">
+                        <i class="bi bi-clock-history me-1"></i> Deleting in 30 days
+                    </span>
+                    <button class="btn btn-success px-4 rounded-pill shadow-sm" onclick="restorePost('${currentItemToDelete}')">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restore
+                    </button>
+                </div>
+            `;
+        }
+
+        deleteModal.hide();
+        currentItemToDelete = null; 
+        
+        const trashTab = new bootstrap.Tab(document.getElementById('trash-tab'));
+        trashTab.show();
+    });
+
+    // Step 4: Undo / Reversibility
+    function restorePost(itemId) {
+        const postElement = document.getElementById(itemId);
+        
+        if (postElement) {
+            // Re-insert at the top of the active view
+            activeView.insertAdjacentElement('afterbegin', postElement);
+            postElement.classList.remove('in-trash');
+
+            const actionContainer = postElement.querySelector('.active-actions');
+            actionContainer.innerHTML = `
+                <button class="btn btn-outline-secondary px-4 rounded-pill">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                </button>
+                <button class="btn btn-danger px-4 rounded-pill shadow-sm" onclick="prepareDelete('${itemId}')">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </button>
+            `;
+
+            if (trashContainer.querySelectorAll('.post-card').length === 0) {
+                emptyTrashMsg.style.display = 'block';
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
